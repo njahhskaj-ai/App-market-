@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>App Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg-primary: #0B0D12;
+      --bg-secondary: #141724;
+      --bg-elevated: #1B1F30;
+      --bg-input: #10131E;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --accent-primary: #6C5CE7;
+      --accent-hover: #7D6FF0;
+      --accent-soft: rgba(108, 92, 231, 0.16);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* =========================================================================
+       2. SPLASH SCREEN
+       ========================================================================= */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0B0D12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+    }
+
+    .splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .splash-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .splash-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .splash-progress-track {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .splash-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6C5CE7, #9B8AFB);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .splash-percent {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       3. APP SHELL & TOP HEADER
+       ========================================================================= */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 88px;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 13, 22, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .icon-circle-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px 0 6px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 165px;
+    }
+
+    .user-pill.guest {
+      padding: 0 14px;
+    }
+
+    .user-pill-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Live Search Bar */
+    .search-drawer {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .search-drawer.open {
+      display: block;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0 40px 0 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+    }
+
+    /* =========================================================================
+       4. MAIN VIEWS, BANNER & CATEGORY PILLS
+       ========================================================================= */
+    .view-container {
+      padding: 16px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-banner {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+    }
+
+    .hero-banner img {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .category-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .category-pills-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .cat-pill.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       5. FLUSH 76x76 LOGO-EXACT STORE CARD GRID
+       ========================================================================= */
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 10px;
+      justify-items: center;
+    }
+
+    @media (min-width: 600px) {
+      .store-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .store-card {
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+      max-width: 88px;
+      transition: transform 0.14s ease;
+    }
+
+    .store-card:active {
+      transform: scale(0.95);
+    }
+
+    .store-card-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      overflow: hidden;
+      padding: 0;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .store-card-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .store-card-title {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 84px;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .empty-state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .empty-state-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================================
+       6. APP DETAILS VIEW, 15s DOWNLOAD & 36px STAR REVIEWS
+       ========================================================================= */
+    .back-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .details-hero-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .details-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .details-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+    }
+
+    .details-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .details-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .details-name {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .details-dev {
+      font-size: 13px;
+      font-weight: 600;
+      color: #9B8AFB;
+      margin-bottom: 4px;
+    }
+
+    .details-cat-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #C4B5FD;
+    }
+
+    .details-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .stat-cell-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-cell-lbl {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dl-progress-box {
+      display: none;
+      margin-top: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .dl-progress-box.active {
+      display: block;
+    }
+
+    .dl-progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .dl-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      overflow: hidden;
+    }
+
+    .dl-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6C5CE7, #10B981);
+      border-radius: 999px;
+      transition: width 0.14s linear;
+    }
+
+    .details-block {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .details-block-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .details-desc-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .screenshots-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .screenshot-thumb {
+      width: 132px;
+      height: 220px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+    }
+
+    .screenshot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 36px Star Rating Selector (Empty/Unselected by Default) */
+    .star-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .star-btn {
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+      line-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: transform 0.12s ease, color 0.15s ease;
+      user-select: none;
+    }
+
+    .star-btn.selected {
+      color: var(--warning);
+    }
+
+    .star-btn:active {
+      transform: scale(1.15);
+    }
+
+    .review-textarea {
+      width: 100%;
+      min-height: 82px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .review-textarea:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .reviews-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .review-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .review-author {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .review-stars-display {
+      font-size: 13px;
+      color: var(--warning);
+      letter-spacing: 1px;
+    }
+
+    .review-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================================
+       7. ACCOUNT, AUTH FORMS, + APP STUDIO & MY APP
+       ========================================================================= */
+    .auth-landing-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .auth-landing-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      overflow: hidden;
+      margin: 0 auto 14px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .auth-landing-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .auth-landing-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .auth-landing-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .auth-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .form-switch-row {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .form-switch-link {
+      color: #9B8AFB;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Logged-In Dashboard Cards (Matches 5144.jpg Layout) */
+    .profile-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .profile-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-primary);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-info {
+      min-width: 0;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-email {
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .logout-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #FCA5A5;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .published-stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .published-stat-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .published-stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .published-stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: #9B8AFB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dashboard-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Upload Slots in + App Studio & Edit Modal */
+    .upload-slot-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-upload-box {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+    }
+
+    .logo-upload-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .choose-file-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .file-status-text {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      word-break: break-all;
+    }
+
+    .apk-upload-box {
+      background: var(--bg-input);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .apk-upload-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .apk-upload-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: #9B8AFB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .screenshots-preview-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .shot-preview-thumb {
+      width: 64px;
+      height: 104px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+    }
+
+    .shot-preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* My App List & Edit/Delete Controls */
+    .my-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .my-apps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .my-app-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .my-app-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 8px;
+    }
+
+    .my-app-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .my-app-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .my-app-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .my-app-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .mini-icon-btn {
+      flex: 1;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .mini-icon-btn.delete {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.28);
+      color: #FCA5A5;
+    }
+
+    /* =========================================================================
+       8. MODALS (EDIT MODAL & CAPTCHA DELETE MODAL)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(5, 7, 12, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .captcha-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+    }
+
+    .captcha-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: #A78BFA;
+      user-select: none;
+    }
+
+    .captcha-refresh-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .danger-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       9. BOTTOM NAVIGATION BAR & TOAST
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 680px;
+      z-index: 60;
+      background: rgba(11, 13, 22, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 6px;
+      border-radius: 14px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-tab.active {
+      background: #1F2235;
+      color: #6C5CE7;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 999;
+      background: #1E2235;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-banner.error {
+      background: #2D1216;
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #FCA5A5;
+    }
+
+    .inline-error-msg {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .inline-error-msg.visible {
+      display: block;
+    }
+
+    .hidden-input {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       SPLASH SCREEN (0% -> 100%)
+       ======================================================================= -->
+  <div id="splash-screen" aria-label="Loading App Market">
+    <div class="splash-logo-wrap">
+      <img src="https://i.ibb.co.com/Y7RtQ25t/app-market-logo.png" alt="App Market Logo" />
+    </div>
+    <div class="splash-title">App Market</div>
+    <div class="splash-sub">Initializing dark store &amp; IndexedDB...</div>
+    <div class="splash-progress-track">
+      <div id="splash-progress-fill" class="splash-progress-fill"></div>
+    </div>
+    <div id="splash-percent" class="splash-percent">0%</div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       MAIN APPLICATION SHELL
+       ======================================================================= -->
+  <div class="app-shell">
+    <!-- Sticky Header (No logo in header after splash) -->
+    <header class="top-header">
+      <div class="header-row">
+        <button type="button" id="brand-home-btn" class="brand-title">App Market</button>
+        <div class="header-actions">
+          <button type="button" id="toggle-search-btn" class="icon-circle-btn" aria-label="Search apps" title="Search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+          <button type="button" id="header-account-pill" class="user-pill guest" aria-label="Sign In">
+            <span id="header-pill-avatar" class="user-pill-avatar" style="display:none;">U</span>
+            <span id="header-pill-label" class="user-pill-text">Sign In</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Live Search Bar -->
+      <div id="search-drawer" class="search-drawer">
+        <div class="search-input-wrap">
+          <input type="text" id="live-search-input" class="search-input" placeholder="Search apps or developer..." autocomplete="off" />
+          <button type="button" id="clear-search-btn" class="search-clear-btn" aria-label="Clear search">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Area -->
+    <main class="view-container">
+      <!-- 1. HOME TAB -->
+      <section id="view-home" class="view-section active">
+        <div class="hero-banner">
+          <img src="https://i.ibb.co.com/x8PXhjBY/file-00000000fb388211b8fca30d3a070e49.png" alt="App Market Featured Banner" />
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Published Apps</h2>
+          <span id="home-apps-count" class="section-count">0</span>
+        </div>
+
+        <div id="home-apps-container"></div>
+      </section>
+
+      <!-- 2. APPS TAB -->
+      <section id="view-apps" class="view-section">
+        <div class="category-pills-row" id="category-pills-row">
+          <button type="button" class="cat-pill active" data-cat="All">All</button>
+          <button type="button" class="cat-pill" data-cat="Games">Games</button>
+          <button type="button" class="cat-pill" data-cat="Social">Social</button>
+          <button type="button" class="cat-pill" data-cat="Tools">Tools</button>
+          <button type="button" class="cat-pill" data-cat="Productivity">Productivity</button>
+          <button type="button" class="cat-pill" data-cat="Entertainment">Entertainment</button>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Store Catalog</h2>
+          <span id="all-apps-count" class="section-count">0</span>
+        </div>
+
+        <div id="all-apps-container"></div>
+      </section>
+
+      <!-- 3. APP DETAILS VIEW -->
+      <section id="view-details" class="view-section">
+        <div class="back-bar">
+          <button type="button" id="details-back-btn" class="back-btn">
+            <span>←</span>
+            <span>Back</span>
+          </button>
+        </div>
+        <div id="details-content"></div>
+      </section>
+
+      <!-- 4. ACCOUNT TAB (Auth Landing / Login / Registration / Dashboard / + App / My App) -->
+      <section id="view-account" class="view-section">
+        <div id="account-content"></div>
+      </section>
+    </main>
+
+    <!-- Fixed 3-Tab Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-tab active" data-tab="home" id="nav-home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-tab="apps" id="nav-apps">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>Apps</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-tab="account" id="nav-account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Account</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =======================================================================
+       EDIT APP MODAL (ALL FIELDS TOGETHER + SAVE CHANGE)
+       ======================================================================= -->
+  <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="edit-modal-title" class="modal-title">Edit App</h3>
+        <button type="button" id="close-edit-modal" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="edit-app-form">
+        <div class="form-group">
+          <label class="form-label">App Logo</label>
+          <div class="upload-slot-row">
+            <div class="logo-upload-box" id="edit-logo-preview"></div>
+            <div>
+              <button type="button" id="edit-logo-btn" class="choose-file-btn">Choose File</button>
+              <div id="edit-logo-status" class="file-status-text">Current logo loaded</div>
+              <input type="file" id="edit-logo-input" accept="image/*" class="hidden-input" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-app-name">App Name</label>
+          <input type="text" id="edit-app-name" class="form-input" required />
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="edit-app-cat">Category</label>
+            <select id="edit-app-cat" class="form-input">
+              <option value="Games">Games</option>
+              <option value="Social">Social</option>
+              <option value="Tools">Tools</option>
+              <option value="Productivity">Productivity</option>
+              <option value="Entertainment">Entertainment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-app-ver">Version</label>
+            <input type="text" id="edit-app-ver" class="form-input" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-app-desc">Description</label>
+          <textarea id="edit-app-desc" class="review-textarea" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Replace APK File (.apk • Max 80 MB)</label>
+          <div class="apk-upload-box">
+            <div class="apk-upload-info">
+              <div class="apk-upload-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <div id="edit-apk-status" class="file-status-text" style="margin-top:0;">Current package kept (Max 80 MB)</div>
+            </div>
+            <button type="button" id="edit-apk-btn" class="choose-file-btn">Choose File</button>
+            <input type="file" id="edit-apk-input" accept=".apk,application/vnd.android.package-archive,*/*" class="hidden-input" />
+          </div>
+          <div id="edit-apk-error" class="inline-error-msg"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Replace Screenshots (Multiple Images)</label>
+          <div class="apk-upload-box">
+            <div class="apk-upload-info">
+              <div class="apk-upload-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <div id="edit-shots-status" class="file-status-text" style="margin-top:0;">Current screenshots loaded</div>
+            </div>
+            <button type="button" id="edit-shots-btn" class="choose-file-btn">Choose File</button>
+            <input type="file" id="edit-shots-input" accept="image/*" multiple class="hidden-input" />
+          </div>
+          <div id="edit-shots-preview" class="screenshots-preview-strip"></div>
+        </div>
+
+        <button type="submit" class="primary-btn">Save Change</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       CAPTCHA DELETE MODAL
+       ======================================================================= -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="delete-modal-title" class="modal-title">Delete App</h3>
+        <button type="button" id="close-delete-modal" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-secondary);">
+        To permanently delete <strong id="delete-target-name" style="color:var(--text-primary);"></strong>, type the 6-character CAPTCHA code below:
+      </p>
+      <div class="captcha-box">
+        <span id="captcha-code-text" class="captcha-code">A1B2C3</span>
+        <button type="button" id="refresh-captcha-btn" class="captcha-refresh-btn">↻ Refresh</button>
+      </div>
+      <form id="delete-captcha-form">
+        <div class="form-group">
+          <input type="text" id="captcha-verify-input" class="form-input" placeholder="Enter exact CAPTCHA code" autocomplete="off" required />
+        </div>
+        <button type="submit" class="danger-btn">Confirm Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       FIREBASE JS SDK v13.4.0 INITIALIZATION
+       ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTOecAPjfq4JE_cZ8QQz4xhZwNF6AtWoY",
+      authDomain: "appbazar-a4a99.firebaseapp.com",
+      projectId: "appbazar-a4a99",
+      storageBucket: "appbazar-a4a99.firebasestorage.app",
+      messagingSenderId: "817467730729",
+      appId: "1:817467730729:web:6de5511821f74adf1e2538",
+      measurementId: "G-XMFDJE7C5T"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      let analytics = null;
+      try {
+        analytics = getAnalytics(app);
+      } catch (analyticsErr) {
+        console.warn("Firebase Analytics skipped in sandbox:", analyticsErr);
+      }
+      window.appMarketAnalytics = analytics;
+      window.__appMarketFirebase = {
+        app,
+        analytics,
+        track(eventName, params = {}) {
+          try {
+            if (analytics) logEvent(analytics, eventName, params);
+          } catch (_) {}
+        }
+      };
+    } catch (initErr) {
+      window.appMarketAnalytics = null;
+      console.warn("Firebase init fallback:", initErr);
+    }
+  </script>
+
+  <!-- =======================================================================
+       APPLICATION CONTROLLER, INDEXEDDB STORAGE & STATE ENGINE
+       ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         STORAGE KEYS, CONSTANTS & IN-MEMORY STATE (ZERO DEMO APPS)
+         ----------------------------------------------------------------------- */
+      const STORAGE_KEYS = {
+        USERS: 'appMarket_v2_users',
+        SESSION: 'appMarket_v2_session',
+        APPS: 'appMarket_v2_apps',
+        LOCK: 'appMarket_v2_lock'
+      };
+
+      const MAX_APK_BYTES = 80 * 1024 * 1024; // Strict 80 MB (83,886,080 bytes) limit
+      const IDB_NAME = 'AppMarketFileDB';
+      const IDB_STORE = 'files';
+      const LOGO_URL = 'https://i.ibb.co.com/Y7RtQ25t/app-market-logo.png';
+
+      // Cache object URLs for rendered images from IndexedDB Blobs
+      const objectUrlCache = new Map();
+
+      const state = {
+        activeTab: 'home',          // 'home' | 'apps' | 'account'
+        previousTab: 'home',
+        selectedAppId: null,
+        selectedCategory: 'All',
+        accountSubView: 'landing',  // 'landing' | 'login' | 'register' | 'dashboard' | 'publish' | 'my-apps'
+        searchQuery: '',
+        selectedRating: 0,          // 0 = 5 empty/unselected stars by default
+        downloadingAppId: null,
+        downloadTimerId: null,
+        publishDraft: {
+          logoFile: null,
+          logoPreviewUrl: '',
+          apkFile: null,
+          apkFileName: '',
+          apkSize: '',
+          apkSizeBytes: 0,
+          screenshotFiles: [],
+          screenshotPreviewUrls: []
+        },
+        editDraft: {
+          appId: null,
+          logoFile: null,
+          logoPreviewUrl: '',
+          apkFile: null,
+          apkFileName: '',
+          apkSizeBytes: 0,
+          screenshotFiles: null,
+          screenshotPreviewUrls: []
+        },
+        deleteTarget: {
+          appId: null,
+          captchaCode: ''
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         INDEXEDDB BLOB STORAGE ENGINE (SUPPORTS UP TO 80 MB APKS CLEANLY)
+         ----------------------------------------------------------------------- */
+      function openFileDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = function (e) {
+            resolve(e.target.result);
+          };
+          req.onerror = function (e) {
+            reject(e.target.error || new Error('Failed to open AppMarketFileDB'));
+          };
+        });
+      }
+
+      async function saveBlobToIDB(key, blob) {
+        if (!key || !blob) return false;
+        try {
+          const db = await openFileDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(blob, key);
+            tx.oncomplete = () => {
+              if (objectUrlCache.has(key)) {
+                URL.revokeObjectURL(objectUrlCache.get(key));
+                objectUrlCache.delete(key);
+              }
+              resolve(true);
+            };
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          console.warn('IndexedDB write error:', err);
+          return false;
+        }
+      }
+
+      async function getBlobFromIDB(key) {
+        if (!key) return null;
+        try {
+          const db = await openFileDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (err) {
+          console.warn('IndexedDB read error:', err);
+          return null;
+        }
+      }
+
+      async function getObjectUrlForKey(key, fallbackUrl = LOGO_URL) {
+        if (!key) return fallbackUrl;
+        if (objectUrlCache.has(key)) return objectUrlCache.get(key);
+        const blob = await getBlobFromIDB(key);
+        if (blob instanceof Blob) {
+          const url = URL.createObjectURL(blob);
+          objectUrlCache.set(key, url);
+          return url;
+        }
+        return fallbackUrl;
+      }
+
+      async function deleteBlobFromIDB(key) {
+        if (!key) return;
+        if (objectUrlCache.has(key)) {
+          URL.revokeObjectURL(objectUrlCache.get(key));
+          objectUrlCache.delete(key);
+        }
+        try {
+          const db = await openFileDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function hydrateDynamicMedia() {
+        const mediaNodes = document.querySelectorAll('[data-idb-src]');
+        for (const img of mediaNodes) {
+          const key = img.getAttribute('data-idb-src');
+          if (!key) continue;
+          const url = await getObjectUrlForKey(key, LOGO_URL);
+          if (img.src !== url) {
+            img.src = url;
+          }
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         LOCALSTORAGE METADATA & AUTH HELPERS
+         ----------------------------------------------------------------------- */
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (_) {
+          showToast('Error saving metadata. Please try again.', true);
+          return false;
+        }
+      }
+
+      function getUsers() {
+        const list = readJSON(STORAGE_KEYS.USERS, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function getSession() {
+        return readJSON(STORAGE_KEYS.SESSION, null);
+      }
+
+      function setSession(userObj) {
+        if (userObj) {
+          writeJSON(STORAGE_KEYS.SESSION, userObj);
+        } else {
+          try { localStorage.removeItem(STORAGE_KEYS.SESSION); } catch (_) {}
+        }
+      }
+
+      function getAccountLock() {
+        return readJSON(STORAGE_KEYS.LOCK, null);
+      }
+
+      function setAccountLock(lockObj) {
+        writeJSON(STORAGE_KEYS.LOCK, lockObj);
+      }
+
+      function getApps() {
+        const list = readJSON(STORAGE_KEYS.APPS, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function saveApps(apps) {
+        return writeJSON(STORAGE_KEYS.APPS, apps);
+      }
+
+      function trackEvent(name, params) {
+        try {
+          if (window.__appMarketFirebase && typeof window.__appMarketFirebase.track === 'function') {
+            window.__appMarketFirebase.track(name, params);
+          }
+        } catch (_) {}
+      }
+
+      function escapeHTML(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimeout = null;
+      function showToast(message, isError = false) {
+        const toast = document.getElementById('toast-banner');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.toggle('error', Boolean(isError));
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3200);
+      }
+
+      function formatFileSize(bytes) {
+        if (!bytes || bytes <= 0) return '1.2 MB';
+        const mb = bytes / (1024 * 1024);
+        if (mb >= 1) return mb.toFixed(1) + ' MB';
+        const kb = Math.max(1, Math.round(bytes / 1024));
+        return kb + ' KB';
+      }
+
+      function validateApkFile(file) {
+        if (!file) {
+          return { valid: false, message: 'No APK file selected.' };
+        }
+        if (file.size > MAX_APK_BYTES) {
+          const actualMB = (file.size / (1024 * 1024)).toFixed(1);
+          return {
+            valid: false,
+            message: `Error: APK file size (${actualMB} MB) exceeds the 80 MB maximum limit!`
+          };
+        }
+        return { valid: true, message: '' };
+      }
+
+      /* -----------------------------------------------------------------------
+         SPLASH SCREEN CONTROLLER (0% -> 100%)
+         ----------------------------------------------------------------------- */
+      function runSplashScreen() {
+        const splash = document.getElementById('splash-screen');
+        const fill = document.getElementById('splash-progress-fill');
+        const pct = document.getElementById('splash-percent');
+        let progress = 0;
+
+        const timer = setInterval(() => {
+          progress += 5;
+          if (progress > 100) progress = 100;
+          fill.style.width = progress + '%';
+          pct.textContent = progress + '%';
+
+          if (progress >= 100) {
+            clearInterval(timer);
+            setTimeout(() => {
+              splash.classList.add('hidden');
+            }, 220);
+          }
+        }, 45);
+      }
+
+      /* -----------------------------------------------------------------------
+         HEADER & BOTTOM NAVIGATION SYNC
+         ----------------------------------------------------------------------- */
+      function syncHeaderPill() {
+        const session = getSession();
+        const pill = document.getElementById('header-account-pill');
+        const avatar = document.getElementById('header-pill-avatar');
+        const label = document.getElementById('header-pill-label');
+
+        if (session && session.name) {
+          pill.classList.remove('guest');
+          avatar.style.display = 'inline-flex';
+          avatar.textContent = session.name.trim().charAt(0).toUpperCase();
+          label.textContent = session.name.trim();
+        } else {
+          pill.classList.add('guest');
+          avatar.style.display = 'none';
+          label.textContent = 'Sign In';
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        state.selectedAppId = null;
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.remove('active');
+        });
+
+        if (tabName === 'home') {
+          document.getElementById('view-home').classList.add('active');
+          renderStoreLists();
+        } else if (tabName === 'apps') {
+          document.getElementById('view-apps').classList.add('active');
+          renderStoreLists();
+        } else if (tabName === 'account') {
+          document.getElementById('view-account').classList.add('active');
+          const session = getSession();
+          if (session) {
+            if (!['dashboard', 'publish', 'my-apps'].includes(state.accountSubView)) {
+              state.accountSubView = 'dashboard';
+            }
+          } else {
+            if (!['landing', 'login', 'register'].includes(state.accountSubView)) {
+              state.accountSubView = 'landing';
+            }
+          }
+          renderAccountView();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* -----------------------------------------------------------------------
+         FLUSH 76x76 LOGO-EXACT STORE CARD RENDERING (HOME & APPS)
+         ----------------------------------------------------------------------- */
+      function buildStoreCardHTML(app) {
+        const logoKeyAttr = app.logoBlobKey ? `data-idb-src="${escapeHTML(app.logoBlobKey)}"` : '';
+        const initialSrc = app.logoFallback || LOGO_URL;
+        return `
+          <button type="button" class="store-card" data-open-app="${escapeHTML(app.id)}" aria-label="${escapeHTML(app.name)}">
+            <div class="store-card-logo">
+              <img src="${escapeHTML(initialSrc)}" ${logoKeyAttr} alt="${escapeHTML(app.name)}" />
+            </div>
+            <span class="store-card-title">${escapeHTML(app.name)}</span>
+          </button>
+        `;
+      }
+
+      function renderStoreLists() {
+        const allApps = getApps();
+        const query = state.searchQuery.trim().toLowerCase();
+
+        // Home filters by search query
+        const homeFiltered = query
+          ? allApps.filter((a) =>
+              (a.name || '').toLowerCase().includes(query) ||
+              (a.developerName || '').toLowerCase().includes(query)
+            )
+          : allApps;
+
+        // Apps tab filters by both category and search query
+        const appsFiltered = homeFiltered.filter((a) => {
+          if (state.selectedCategory === 'All') return true;
+          return (a.category || 'Tools') === state.selectedCategory;
+        });
+
+        document.getElementById('home-apps-count').textContent = String(homeFiltered.length);
+        document.getElementById('all-apps-count').textContent = String(appsFiltered.length);
+
+        const homeContainer = document.getElementById('home-apps-container');
+        const allContainer = document.getElementById('all-apps-container');
+
+        if (homeFiltered.length === 0) {
+          homeContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+              </div>
+              <div class="empty-state-title">${query ? 'No matching apps found' : 'No apps published yet'}</div>
+              <div class="empty-state-desc">${query ? 'Try a different app name or developer search.' : 'Sign in under Account and tap + App to publish your first Android application.'}</div>
+            </div>
+          `;
+        } else {
+          homeContainer.innerHTML = `<div class="store-grid">${homeFiltered.map(buildStoreCardHTML).join('')}</div>`;
+        }
+
+        if (appsFiltered.length === 0) {
+          allContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+              </div>
+              <div class="empty-state-title">${query || state.selectedCategory !== 'All' ? 'No apps in this filter' : 'No apps in the store yet'}</div>
+              <div class="empty-state-desc">${query || state.selectedCategory !== 'All' ? 'Switch category to All or clear your search query.' : 'Published applications will appear here automatically.'}</div>
+            </div>
+          `;
+        } else {
+          allContainer.innerHTML = `<div class="store-grid">${appsFiltered.map(buildStoreCardHTML).join('')}</div>`;
+        }
+
+        hydrateDynamicMedia();
+      }
+
+      /* -----------------------------------------------------------------------
+         APP DETAILS VIEW, 15-SECOND .APK DOWNLOAD & 36px STAR REVIEWS
+         ----------------------------------------------------------------------- */
+      function openAppDetails(appId) {
+        const app = getApps().find((a) => a.id === appId);
+        if (!app) return;
+
+        state.previousTab = state.activeTab;
+        state.selectedAppId = appId;
+        state.selectedRating = 0; // Reset to 5 hollow/unselected stars by default
+
+        document.querySelectorAll('.view-section').forEach((sec) => sec.classList.remove('active'));
+        document.getElementById('view-details').classList.add('active');
+        renderDetailsContent(app);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function computeAverageRating(reviews) {
+        if (!Array.isArray(reviews) || reviews.length === 0) return '0.0';
+        const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+        return (sum / reviews.length).toFixed(1);
+      }
+
+      function renderDetailsContent(app) {
+        const reviews = Array.isArray(app.reviews) ? app.reviews : [];
+        const avg = computeAverageRating(reviews);
+        const shotKeys = Array.isArray(app.screenshotBlobKeys) ? app.screenshotBlobKeys.filter(Boolean) : [];
+        const isDownloading = state.downloadingAppId === app.id;
+        const logoKeyAttr = app.logoBlobKey ? `data-idb-src="${escapeHTML(app.logoBlobKey)}"` : '';
+
+        const screenshotsSection = shotKeys.length > 0
+          ? `
+            <div class="details-block">
+              <div class="details-block-title">Screenshots</div>
+              <div class="screenshots-strip">
+                ${shotKeys.map((key, idx) => `
+                  <div class="screenshot-thumb">
+                    <img src="${LOGO_URL}" data-idb-src="${escapeHTML(key)}" alt="Screenshot ${idx + 1}" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        const reviewsHTML = reviews.length > 0
+          ? reviews.map((rev) => {
+              const filled = '★'.repeat(rev.rating || 0);
+              const empty = '☆'.repeat(Math.max(0, 5 - (rev.rating || 0)));
+              return `
+                <div class="review-item">
+                  <div class="review-item-top">
+                    <span class="review-author">${escapeHTML(rev.author || 'User')}</span>
+                    <span class="review-stars-display">${filled}${empty}</span>
+                  </div>
+                  <div class="review-body">${escapeHTML(rev.comment)}</div>
+                </div>
+              `;
+            }).join('')
+          : `<div style="font-size:13px; color:var(--text-secondary);">No reviews yet. Tap a star above to leave the first rating.</div>`;
+
+        document.getElementById('details-content').innerHTML = `
+          <div class="details-hero-card">
+            <div class="details-top">
+              <div class="details-logo">
+                <img src="${LOGO_URL}" ${logoKeyAttr} alt="${escapeHTML(app.name)}" />
+              </div>
+              <div class="details-meta">
+                <h1 class="details-name">${escapeHTML(app.name)}</h1>
+                <div class="details-dev">${escapeHTML(app.developerName || 'Publisher')}</div>
+                <span class="details-cat-badge">${escapeHTML(app.category || 'Tools')}</span>
+              </div>
+            </div>
+
+            <div class="details-stats-grid">
+              <div>
+                <div class="stat-cell-val">★ ${avg}</div>
+                <div class="stat-cell-lbl">Rating</div>
+              </div>
+              <div>
+                <div class="stat-cell-val" id="details-downloads-count">${Number(app.downloads || 0).toLocaleString()}</div>
+                <div class="stat-cell-lbl">Downloads</div>
+              </div>
+              <div>
+                <div class="stat-cell-val">v${escapeHTML(app.version || '1.0.0')}</div>
+                <div class="stat-cell-lbl">Version</div>
+              </div>
+              <div>
+                <div class="stat-cell-val">${escapeHTML(app.size || '2.0 MB')}</div>
+                <div class="stat-cell-lbl">Size</div>
+              </div>
+            </div>
+
+            <button type="button" id="start-download-btn" class="primary-btn" ${isDownloading ? 'disabled' : ''}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>${isDownloading ? 'Downloading APK...' : 'Download APK'}</span>
+            </button>
+
+            <div id="dl-progress-box" class="dl-progress-box ${isDownloading ? 'active' : ''}">
+              <div class="dl-progress-header">
+                <span id="dl-status-label">Preparing package...</span>
+                <span id="dl-percent-label">1%</span>
+              </div>
+              <div class="dl-progress-track">
+                <div id="dl-progress-fill" class="dl-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          ${screenshotsSection}
+
+          <div class="details-block">
+            <div class="details-block-title">About this app</div>
+            <div class="details-desc-text">${escapeHTML(app.description || 'No description provided.')}</div>
+          </div>
+
+          <div class="details-block">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <div class="details-block-title" style="margin-bottom:0;">Rate &amp; Review</div>
+              <div style="font-size:13px; font-weight:700; color:var(--warning);">★ ${avg} (${reviews.length})</div>
+            </div>
+
+            <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Select star rating">
+              ${[1, 2, 3, 4, 5].map((num) => `
+                <button type="button" class="star-btn ${state.selectedRating >= num ? 'selected' : ''}" data-star="${num}" aria-label="${num} Star">
+                  ${state.selectedRating >= num ? '★' : '☆'}
+                </button>
+              `).join('')}
+            </div>
+
+            <textarea id="review-comment-input" class="review-textarea" placeholder="Write your review comment..."></textarea>
+            <button type="button" id="submit-review-btn" class="primary-btn">Submit Review</button>
+
+            <div class="reviews-list">${reviewsHTML}</div>
+          </div>
+        `;
+
+        hydrateDynamicMedia();
+      }
+
+      /* -----------------------------------------------------------------------
+         REAL 15-SECOND (1% -> 100%) .APK DOWNLOAD ENGINE
+         ----------------------------------------------------------------------- */
+      function buildFallbackApkBlob(app) {
+        const encoder = new TextEncoder();
+        const fileName = encoder.encode('AndroidManifest.xml');
+        const pkgSlug = (app.name || 'appmarket').toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const manifestText =
+          `<?xml version="1.0" encoding="utf-8"?>\n` +
+          `<manifest xmlns:android="http://schemas.android.com/apk/res/android" ` +
+          `package="com.appmarket.${pkgSlug || 'package'}" ` +
+          `android:versionName="${app.version || '1.0.0'}">\n` +
+          `  <application android:label="${app.name || 'App Market Package'}" />\n` +
+          `</manifest>\n`;
+        const fileData = encoder.encode(manifestText);
+
+        const localHeader = new Uint8Array(30 + fileName.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(18, fileData.length, true);
+        lv.setUint16(22, fileData.length, true);
+        lv.setUint16(26, fileName.length, true);
+        localHeader.set(fileName, 30);
+
+        const centralHeader = new Uint8Array(46 + fileName.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(20, fileData.length, true);
+        cv.setUint32(24, fileData.length, true);
+        cv.setUint16(28, fileName.length, true);
+        centralHeader.set(fileName, 46);
+
+        const centralOffset = localHeader.length + fileData.length;
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, 1, true);
+        ev.setUint16(10, 1, true);
+        ev.setUint32(12, centralHeader.length, true);
+        ev.setUint32(16, centralOffset, true);
+
+        return new Blob([localHeader, fileData, centralHeader, eocd], {
+          type: 'application/vnd.android.package-archive'
+        });
+      }
+
+      async function triggerRealApkFileSave(app) {
+        const safeBase = (app.name || 'app-package')
+          .toLowerCase()
+          .replace(/[^a-z0-9._-]+/g, '_');
+        const downloadName = app.apkFileName && app.apkFileName.toLowerCase().endsWith('.apk')
+          ? app.apkFileName
+          : `${safeBase}.apk`;
+
+        let blobToDownload = null;
+        if (app.apkBlobKey) {
+          blobToDownload = await getBlobFromIDB(app.apkBlobKey);
+        }
+        if (!(blobToDownload instanceof Blob)) {
+          blobToDownload = buildFallbackApkBlob(app);
+        }
+
+        const url = URL.createObjectURL(blobToDownload);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = downloadName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      }
+
+      function startFifteenSecondDownload(appId) {
+        if (state.downloadingAppId) {
+          showToast('A download is already in progress.');
+          return;
+        }
+
+        const app = getApps().find((a) => a.id === appId);
+        if (!app) return;
+
+        state.downloadingAppId = appId;
+        const btn = document.getElementById('start-download-btn');
+        const box = document.getElementById('dl-progress-box');
+        const fill = document.getElementById('dl-progress-fill');
+        const pctLabel = document.getElementById('dl-percent-label');
+        const statusLabel = document.getElementById('dl-status-label');
+
+        if (btn) {
+          btn.disabled = true;
+          btn.querySelector('span').textContent = 'Downloading APK...';
+        }
+        if (box) box.classList.add('active');
+
+        let percent = 1;
+        if (fill) fill.style.width = '1%';
+        if (pctLabel) pctLabel.textContent = '1%';
+
+        // 100 steps * 150ms = 15,000ms (15 seconds exact)
+        state.downloadTimerId = setInterval(async () => {
+          percent += 1;
+          if (percent <= 100) {
+            if (fill) fill.style.width = percent + '%';
+            if (pctLabel) pctLabel.textContent = percent + '%';
+            if (statusLabel) {
+              statusLabel.textContent = percent < 40
+                ? 'Verifying APK package...'
+                : percent < 85
+                ? 'Downloading package...'
+                : 'Finalizing .apk file...';
+            }
+          }
+
+          if (percent >= 100) {
+            clearInterval(state.downloadTimerId);
+            state.downloadTimerId = null;
+            state.downloadingAppId = null;
+
+            const apps = getApps();
+            const target = apps.find((a) => a.id === appId);
+            if (target) {
+              target.downloads = (Number(target.downloads) || 0) + 1;
+              saveApps(apps);
+              await triggerRealApkFileSave(target);
+              trackEvent('apk_download_complete', { app_id: target.id, app_name: target.name });
+              showToast(`Downloaded ${target.apkFileName || target.name + '.apk'}`);
+
+              if (state.selectedAppId === appId) {
+                renderDetailsContent(target);
+              }
+            }
+          }
+        }, 150);
+      }
+
+      /* -----------------------------------------------------------------------
+         ACCOUNT TAB VIEWS (LANDING, LOGIN, REGISTRATION, 5144.jpg DASHBOARD, + APP, MY APP)
+         ----------------------------------------------------------------------- */
+      function renderAccountView() {
+        const container = document.getElementById('account-content');
+        const session = getSession();
+
+        if (!session) {
+          if (state.accountSubView === 'login') {
+            const lock = getAccountLock();
+            container.innerHTML = `
+              <div class="back-bar">
+                <button type="button" class="back-btn" data-acct-nav="landing">← Back</button>
+              </div>
+              <div class="form-card">
+                <h2 class="section-title" style="margin-bottom:4px;">Login</h2>
+                <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Sign in with your registered Gmail and password.</p>
+                <form id="login-form">
+                  <div class="form-group">
+                    <label class="form-label" for="login-email">Gmail</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="you@gmail.com" value="${lock ? escapeHTML(lock.email) : ''}" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required />
+                  </div>
+                  <button type="submit" class="primary-btn">Login</button>
+                </form>
+                <div class="form-switch-row">
+                  Need an account? <button type="button" class="form-switch-link" data-acct-nav="register">Registration</button>
+                </div>
+              </div>
+            `;
+            return;
+          }
+
+          if (state.accountSubView === 'register') {
+            const lock = getAccountLock();
+            if (lock && lock.email) {
+              container.innerHTML = `
+                <div class="back-bar">
+                  <button type="button" class="back-btn" data-acct-nav="landing">← Back</button>
+                </div>
+                <div class="auth-landing-card">
+                  <div class="auth-landing-logo">
+                    <img src="${LOGO_URL}" alt="App Market Logo" />
+                  </div>
+                  <div class="auth-landing-title">Single-Account Lock Active</div>
+                  <div class="auth-landing-sub">This device is locked to <strong>${escapeHTML(lock.email)}</strong>. Additional registrations are blocked.</div>
+                  <button type="button" class="primary-btn" data-acct-nav="login">Go to Login</button>
+                </div>
+              `;
+              return;
+            }
+
+            container.innerHTML = `
+              <div class="back-bar">
+                <button type="button" class="back-btn" data-acct-nav="landing">← Back</button>
+              </div>
+              <div class="form-card">
+                <h2 class="section-title" style="margin-bottom:4px;">Registration</h2>
+                <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Create your developer &amp; store account.</p>
+                <form id="register-form">
+                  <div class="form-group">
+                    <label class="form-label" for="reg-name">Name</label>
+                    <input type="text" id="reg-name" class="form-input" placeholder="Your full name" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="reg-email">Gmail</label>
+                    <input type="email" id="reg-email" class="form-input" placeholder="example@gmail.com" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="reg-password">Password</label>
+                    <input type="password" id="reg-password" class="form-input" placeholder="Minimum 6 characters" minlength="6" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="reg-confirm">Confirm Password</label>
+                    <input type="password" id="reg-confirm" class="form-input" placeholder="Re-enter password" minlength="6" required />
+                  </div>
+                  <button type="submit" class="primary-btn">Create Account</button>
+                </form>
+                <div class="form-switch-row">
+                  Already registered? <button type="button" class="form-switch-link" data-acct-nav="login">Login</button>
+                </div>
+              </div>
+            `;
+            return;
+          }
+
+          // Logged-out Account Landing View (Logo + Login & Registration buttons, no Google sign-in)
+          const lock = getAccountLock();
+          container.innerHTML = `
+            <div class="auth-landing-card">
+              <div class="auth-landing-logo">
+                <img src="${LOGO_URL}" alt="App Market Logo" />
+              </div>
+              <h2 class="auth-landing-title">App Market Account</h2>
+              <p class="auth-landing-sub">${lock ? `Registered device account: ${escapeHTML(lock.email)}` : 'Sign in or register to publish and manage your Android APKs.'}</p>
+              <div class="auth-btn-stack">
+                <button type="button" class="primary-btn" data-acct-nav="login">Login</button>
+                <button type="button" class="secondary-btn" data-acct-nav="register">Registration</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // Logged-In Subviews
+        const myApps = getApps().filter((a) => a.developerEmail === session.email);
+
+        if (state.accountSubView === 'publish') {
+          const draft = state.publishDraft;
+          container.innerHTML = `
+            <div class="back-bar">
+              <button type="button" class="back-btn" data-acct-nav="dashboard">← Back</button>
+            </div>
+            <div class="form-card">
+              <h2 class="section-title" style="margin-bottom:4px;">+ App Studio</h2>
+              <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Upload your APK (Max 80 MB) and publish directly to App Market.</p>
+
+              <form id="publish-app-form">
+                <div class="form-group">
+                  <label class="form-label">App Logo *</label>
+                  <div class="upload-slot-row">
+                    <div class="logo-upload-box" id="pub-logo-box">
+                      ${draft.logoPreviewUrl
+                        ? `<img src="${escapeHTML(draft.logoPreviewUrl)}" alt="Logo preview" />`
+                        : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                             <polyline points="17 8 12 3 7 8"></polyline>
+                             <line x1="12" y1="3" x2="12" y2="15"></line>
+                           </svg>`}
+                    </div>
+                    <div>
+                      <button type="button" id="pub-logo-btn" class="choose-file-btn">Choose File</button>
+                      <div id="pub-logo-status" class="file-status-text">${draft.logoFile ? escapeHTML(draft.logoFile.name) : 'Square PNG/JPG icon'}</div>
+                      <input type="file" id="pub-logo-input" accept="image/*" class="hidden-input" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="pub-name">App Name *</label>
+                  <input type="text" id="pub-name" class="form-input" placeholder="e.g. Super Tools" required />
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                  <div class="form-group">
+                    <label class="form-label" for="pub-cat">Category *</label>
+                    <select id="pub-cat" class="form-input">
+                      <option value="Games">Games</option>
+                      <option value="Social">Social</option>
+                      <option value="Tools" selected>Tools</option>
+                      <option value="Productivity">Productivity</option>
+                      <option value="Entertainment">Entertainment</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pub-ver">Version *</label>
+                    <input type="text" id="pub-ver" class="form-input" value="1.0.0" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">APK File (.apk • Max 80 MB) *</label>
+                  <div class="apk-upload-box">
+                    <div class="apk-upload-info">
+                      <div class="apk-upload-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="17 8 12 3 7 8"></polyline>
+                          <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                      </div>
+                      <div id="pub-apk-status" class="file-status-text" style="margin-top:0;">
+                        ${draft.apkFileName ? `${escapeHTML(draft.apkFileName)} (${escapeHTML(draft.apkSize)})` : 'No .apk file chosen (Max 80 MB)'}
+                      </div>
+                    </div>
+                    <button type="button" id="pub-apk-btn" class="choose-file-btn">Choose File</button>
+                    <input type="file" id="pub-apk-input" accept=".apk,application/vnd.android.package-archive,*/*" class="hidden-input" />
+                  </div>
+                  <div id="pub-apk-error" class="inline-error-msg"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Screenshots (Multiple Images)</label>
+                  <div class="apk-upload-box">
+                    <div class="apk-upload-info">
+                      <div class="apk-upload-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                          <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                      </div>
+                      <div id="pub-shots-status" class="file-status-text" style="margin-top:0;">
+                        ${draft.screenshotFiles.length > 0 ? `${draft.screenshotFiles.length} screenshot(s) selected` : 'Select 1 or more screenshots'}
+                      </div>
+                    </div>
+                    <button type="button" id="pub-shots-btn" class="choose-file-btn">Choose File</button>
+                    <input type="file" id="pub-shots-input" accept="image/*" multiple class="hidden-input" />
+                  </div>
+                  <div id="pub-shots-preview" class="screenshots-preview-strip">
+                    ${draft.screenshotPreviewUrls.map((u, i) => `
+                      <div class="shot-preview-thumb"><img src="${escapeHTML(u)}" alt="Preview ${i + 1}" /></div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="pub-desc">Short / Full Description *</label>
+                  <textarea id="pub-desc" class="review-textarea" placeholder="Describe features, changelog, and requirements..." required></textarea>
+                </div>
+
+                <button type="submit" class="primary-btn">Publish App</button>
+              </form>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.accountSubView === 'my-apps') {
+          const cardsHTML = myApps.length > 0
+            ? `
+              <div class="my-apps-grid">
+                ${myApps.map((app) => {
+                  const logoKeyAttr = app.logoBlobKey ? `data-idb-src="${escapeHTML(app.logoBlobKey)}"` : '';
+                  return `
+                    <div class="my-app-card">
+                      <button type="button" class="my-app-logo" data-open-app="${escapeHTML(app.id)}" aria-label="${escapeHTML(app.name)}">
+                        <img src="${LOGO_URL}" ${logoKeyAttr} alt="${escapeHTML(app.name)}" />
+                      </button>
+                      <div class="my-app-title">${escapeHTML(app.name)}</div>
+                      <div class="my-app-sub">v${escapeHTML(app.version || '1.0.0')} • ${Number(app.downloads || 0)} DL</div>
+                      <div class="my-app-actions">
+                        <button type="button" class="mini-icon-btn" data-edit-app="${escapeHTML(app.id)}" aria-label="Edit ${escapeHTML(app.name)}" title="Edit">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                          </svg>
+                        </button>
+                        <button type="button" class="mini-icon-btn delete" data-delete-app="${escapeHTML(app.id)}" aria-label="Delete ${escapeHTML(app.name)}" title="Delete">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `
+            : `
+              <div class="empty-state">
+                <div class="empty-state-title">No Published Apps Yet</div>
+                <div class="empty-state-desc" style="margin-bottom:16px;">Tap + App to upload and publish your first APK.</div>
+                <button type="button" class="primary-btn" style="max-width:180px; margin:0 auto;" data-acct-nav="publish">+ App</button>
+              </div>
+            `;
+
+          container.innerHTML = `
+            <div class="back-bar" style="justify-content:space-between;">
+              <button type="button" class="back-btn" data-acct-nav="dashboard">← Back</button>
+              <button type="button" class="back-btn" style="background:var(--accent-primary); border-color:transparent;" data-acct-nav="publish">+ App</button>
+            </div>
+            <div class="section-header">
+              <h2 class="section-title">My App (${myApps.length})</h2>
+            </div>
+            ${cardsHTML}
+          `;
+          hydrateDynamicMedia();
+          return;
+        }
+
+        // Logged-In Dashboard (Exact 5144.jpg layout)
+        container.innerHTML = `
+          <div class="profile-card">
+            <div class="profile-left">
+              <div class="profile-avatar">${escapeHTML(session.name.trim().charAt(0).toUpperCase())}</div>
+              <div class="profile-info">
+                <div class="profile-name">${escapeHTML(session.name)}</div>
+                <div class="profile-email">${escapeHTML(session.email)}</div>
+              </div>
+            </div>
+            <button type="button" id="logout-btn" class="logout-pill">Logout</button>
+          </div>
+
+          <div class="published-stat-card">
+            <div>
+              <div class="published-stat-label">Published Apps</div>
+              <div class="published-stat-num">${myApps.length}</div>
+            </div>
+            <div class="published-stat-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+          </div>
+
+          <div class="dashboard-actions-row">
+            <button type="button" class="secondary-btn" data-acct-nav="my-apps">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>My App (${myApps.length})</span>
+            </button>
+            <button type="button" class="primary-btn" data-acct-nav="publish">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+              <span>+ App</span>
+            </button>
+          </div>
+        `;
+      }
+
+      /* -----------------------------------------------------------------------
+         EDIT MODAL & CAPTCHA DELETE MODAL CONTROLLERS
+         ----------------------------------------------------------------------- */
+      async function openEditModal(appId) {
+        const app = getApps().find((a) => a.id === appId);
+        if (!app) return;
+
+        const logoUrl = await getObjectUrlForKey(app.logoBlobKey, LOGO_URL);
+        state.editDraft = {
+          appId: app.id,
+          logoFile: null,
+          logoPreviewUrl: logoUrl,
+          apkFile: null,
+          apkFileName: app.apkFileName || '',
+          apkSizeBytes: app.apkSizeBytes || 0,
+          screenshotFiles: null,
+          screenshotPreviewUrls: []
+        };
+
+        document.getElementById('edit-app-name').value = app.name || '';
+        document.getElementById('edit-app-cat').value = app.category || 'Tools';
+        document.getElementById('edit-app-ver').value = app.version || '1.0.0';
+        document.getElementById('edit-app-desc').value = app.description || '';
+        document.getElementById('edit-logo-preview').innerHTML = `<img src="${escapeHTML(logoUrl)}" alt="Logo" />`;
+        document.getElementById('edit-logo-status').textContent = 'Current logo loaded';
+        document.getElementById('edit-apk-status').textContent = app.apkFileName
+          ? `Current: ${app.apkFileName} (${app.size || 'APK'})`
+          : 'Current package kept (Max 80 MB)';
+        document.getElementById('edit-shots-status').textContent =
+          Array.isArray(app.screenshotBlobKeys) && app.screenshotBlobKeys.length > 0
+            ? `${app.screenshotBlobKeys.length} current screenshot(s) kept`
+            : 'No screenshots uploaded';
+
+        const editErr = document.getElementById('edit-apk-error');
+        if (editErr) {
+          editErr.textContent = '';
+          editErr.classList.remove('visible');
+        }
+
+        const previewStrip = document.getElementById('edit-shots-preview');
+        previewStrip.innerHTML = '';
+        if (Array.isArray(app.screenshotBlobKeys)) {
+          for (const key of app.screenshotBlobKeys) {
+            const url = await getObjectUrlForKey(key, LOGO_URL);
+            previewStrip.innerHTML += `<div class="shot-preview-thumb"><img src="${escapeHTML(url)}" alt="Screenshot" /></div>`;
+          }
+        }
+
+        document.getElementById('edit-modal').classList.add('open');
+      }
+
+      function closeEditModal() {
+        document.getElementById('edit-modal').classList.remove('open');
+      }
+
+      function generateCaptcha() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+      }
+
+      function openDeleteModal(appId) {
+        const app = getApps().find((a) => a.id === appId);
+        if (!app) return;
+
+        const code = generateCaptcha();
+        state.deleteTarget = { appId: app.id, captchaCode: code };
+        document.getElementById('delete-target-name').textContent = app.name;
+        document.getElementById('captcha-code-text').textContent = code;
+        document.getElementById('captcha-verify-input').value = '';
+        document.getElementById('delete-modal').classList.add('open');
+      }
+
+      function closeDeleteModal() {
+        document.getElementById('delete-modal').classList.remove('open');
+      }
+
+      /* -----------------------------------------------------------------------
+         GLOBAL EVENT DELEGATION & FORM SUBMISSIONS
+         ----------------------------------------------------------------------- */
+      function bindEvents() {
+        document.getElementById('brand-home-btn').addEventListener('click', () => switchTab('home'));
+        document.getElementById('header-account-pill').addEventListener('click', () => switchTab('account'));
+
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+          tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+        });
+
+        // Category pills in Apps tab
+        document.getElementById('category-pills-row').addEventListener('click', (e) => {
+          const pill = e.target.closest('[data-cat]');
+          if (!pill) return;
+          state.selectedCategory = pill.dataset.cat;
+          document.querySelectorAll('#category-pills-row .cat-pill').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.cat === state.selectedCategory);
+          });
+          renderStoreLists();
+        });
+
+        // Search toggle & live input
+        const searchDrawer = document.getElementById('search-drawer');
+        const searchInput = document.getElementById('live-search-input');
+        const clearBtn = document.getElementById('clear-search-btn');
+
+        document.getElementById('toggle-search-btn').addEventListener('click', () => {
+          searchDrawer.classList.toggle('open');
+          if (searchDrawer.classList.contains('open')) {
+            searchInput.focus();
+          }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          clearBtn.classList.toggle('visible', state.searchQuery.length > 0);
+          renderStoreLists();
+        });
+
+        clearBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          searchInput.value = '';
+          clearBtn.classList.remove('visible');
+          renderStoreLists();
+          searchInput.focus();
+        });
+
+        // Details back button
+        document.getElementById('details-back-btn').addEventListener('click', () => {
+          switchTab(state.previousTab || 'home');
+        });
+
+        // Delegated click handler across dynamic views
+        document.body.addEventListener('click', (e) => {
+          const openCard = e.target.closest('[data-open-app]');
+          if (openCard) {
+            openAppDetails(openCard.dataset.openApp);
+            return;
+          }
+
+          if (e.target.closest('#start-download-btn')) {
+            if (state.selectedAppId) startFifteenSecondDownload(state.selectedAppId);
+            return;
+          }
+
+          // 36px Star rating picker
+          const starBtn = e.target.closest('[data-star]');
+          if (starBtn) {
+            state.selectedRating = Number(starBtn.dataset.star) || 0;
+            document.querySelectorAll('.star-btn').forEach((btn) => {
+              const n = Number(btn.dataset.star);
+              const active = n <= state.selectedRating;
+              btn.classList.toggle('selected', active);
+              btn.textContent = active ? '★' : '☆';
+            });
+            return;
+          }
+
+          // Submit review
+          if (e.target.closest('#submit-review-btn')) {
+            const commentEl = document.getElementById('review-comment-input');
+            const comment = commentEl ? commentEl.value.trim() : '';
+            if (state.selectedRating < 1 || state.selectedRating > 5) {
+              showToast('Please select a 1–5 star rating first.', true);
+              return;
+            }
+            if (!comment) {
+              showToast('Please write a review comment.', true);
+              return;
+            }
+            const apps = getApps();
+            const target = apps.find((a) => a.id === state.selectedAppId);
+            if (!target) return;
+
+            const session = getSession();
+            if (!Array.isArray(target.reviews)) target.reviews = [];
+            target.reviews.unshift({
+              author: session && session.name ? session.name : 'Verified User',
+              rating: state.selectedRating,
+              comment,
+              createdAt: new Date().toISOString()
+            });
+
+            saveApps(apps);
+            state.selectedRating = 0;
+            trackEvent('review_submitted', { app_id: target.id });
+            showToast('Review submitted!');
+            renderDetailsContent(target);
+            return;
+          }
+
+          // Account sub-navigation
+          const acctNav = e.target.closest('[data-acct-nav]');
+          if (acctNav) {
+            const dest = acctNav.dataset.acctNav;
+            if (dest === 'register') {
+              const lock = getAccountLock();
+              if (lock && lock.email) {
+                showToast(`Account already exists (${lock.email}). Please Login.`);
+                state.accountSubView = 'login';
+                renderAccountView();
+                return;
+              }
+            }
+            if (dest === 'publish') {
+              state.publishDraft = {
+                logoFile: null,
+                logoPreviewUrl: '',
+                apkFile: null,
+                apkFileName: '',
+                apkSize: '',
+                apkSizeBytes: 0,
+                screenshotFiles: [],
+                screenshotPreviewUrls: []
+              };
+            }
+            state.accountSubView = dest;
+            renderAccountView();
+            return;
+          }
+
+          // Logout
+          if (e.target.closest('#logout-btn')) {
+            setSession(null);
+            syncHeaderPill();
+            state.accountSubView = 'landing';
+            renderAccountView();
+            showToast('Logged out.');
+            return;
+          }
+
+          // + App Choose File triggers (reset value before click for mobile reliability)
+          if (e.target.closest('#pub-logo-btn')) {
+            const inp = document.getElementById('pub-logo-input');
+            if (inp) { inp.value = ''; inp.click(); }
+            return;
+          }
+          if (e.target.closest('#pub-apk-btn')) {
+            const inp = document.getElementById('pub-apk-input');
+            if (inp) { inp.value = ''; inp.click(); }
+            return;
+          }
+          if (e.target.closest('#pub-shots-btn')) {
+            const inp = document.getElementById('pub-shots-input');
+            if (inp) { inp.value = ''; inp.click(); }
+            return;
+          }
+
+          // My App Edit & Delete buttons
+          const editBtn = e.target.closest('[data-edit-app]');
+          if (editBtn) {
+            openEditModal(editBtn.dataset.editApp);
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-app]');
+          if (delBtn) {
+            openDeleteModal(delBtn.dataset.deleteApp);
+            return;
+          }
+
+          // Edit Modal Choose File triggers
+          if (e.target.closest('#edit-logo-btn')) {
+            const inp = document.getElementById('edit-logo-input');
+            if (inp) { inp.value = ''; inp.click(); }
+            return;
+          }
+          if (e.target.closest('#edit-apk-btn')) {
+            const inp = document.getElementById('edit-apk-input');
+            if (inp) { inp.value = ''; inp.click(); }
+            return;
+          }
+          if (e.target.closest('#edit-shots-btn')) {
+            const inp = document.getElementById('edit-shots-input');
+            if (inp) { inp.value = ''; inp.click(); }
+            return;
+          }
+        });
+
+        // Delegated change handler for file inputs
+        document.body.addEventListener('change', (e) => {
+          const target = e.target;
+          const files = target.files;
+          if (!files || files.length === 0) return;
+
+          // 1. Publish Logo
+          if (target.id === 'pub-logo-input') {
+            const file = files[0];
+            if (state.publishDraft.logoPreviewUrl) {
+              URL.revokeObjectURL(state.publishDraft.logoPreviewUrl);
+            }
+            const url = URL.createObjectURL(file);
+            state.publishDraft.logoFile = file;
+            state.publishDraft.logoPreviewUrl = url;
+            const box = document.getElementById('pub-logo-box');
+            const status = document.getElementById('pub-logo-status');
+            if (box) box.innerHTML = `<img src="${escapeHTML(url)}" alt="Logo" />`;
+            if (status) status.textContent = file.name;
+            return;
+          }
+
+          // 2. Publish APK (Strict 80 MB limit)
+          if (target.id === 'pub-apk-input') {
+            const file = files[0];
+            const errBox = document.getElementById('pub-apk-error');
+            const infoText = document.getElementById('pub-apk-status');
+            const check = validateApkFile(file);
+
+            if (!check.valid) {
+              state.publishDraft.apkFile = null;
+              state.publishDraft.apkFileName = '';
+              state.publishDraft.apkSize = '';
+              state.publishDraft.apkSizeBytes = 0;
+              target.value = '';
+              if (infoText) infoText.textContent = 'No .apk file chosen (Max 80 MB)';
+              if (errBox) {
+                errBox.textContent = check.message;
+                errBox.classList.add('visible');
+              }
+              showToast(check.message, true);
+              return;
+            }
+
+            if (errBox) {
+              errBox.textContent = '';
+              errBox.classList.remove('visible');
+            }
+            state.publishDraft.apkFile = file;
+            state.publishDraft.apkFileName = file.name;
+            state.publishDraft.apkSize = formatFileSize(file.size);
+            state.publishDraft.apkSizeBytes = file.size;
+
+            if (infoText) {
+              infoText.textContent = `${file.name} (${state.publishDraft.apkSize})`;
+            }
+            showToast(`APK selected (${state.publishDraft.apkSize})`);
+            return;
+          }
+
+          // 3. Publish Screenshots (multiple)
+          if (target.id === 'pub-shots-input') {
+            state.publishDraft.screenshotPreviewUrls.forEach((u) => URL.revokeObjectURL(u));
+            const selected = Array.from(files);
+            const urls = selected.map((f) => URL.createObjectURL(f));
+            state.publishDraft.screenshotFiles = selected;
+            state.publishDraft.screenshotPreviewUrls = urls;
+
+            const status = document.getElementById('pub-shots-status');
+            const strip = document.getElementById('pub-shots-preview');
+            if (status) status.textContent = `${selected.length} screenshot(s) selected`;
+            if (strip) {
+              strip.innerHTML = urls
+                .map((u, i) => `<div class="shot-preview-thumb"><img src="${escapeHTML(u)}" alt="Screenshot ${i + 1}" /></div>`)
+                .join('');
+            }
+            return;
+          }
+
+          // 4. Edit Logo
+          if (target.id === 'edit-logo-input') {
+            const file = files[0];
+            const url = URL.createObjectURL(file);
+            state.editDraft.logoFile = file;
+            state.editDraft.logoPreviewUrl = url;
+            document.getElementById('edit-logo-preview').innerHTML = `<img src="${escapeHTML(url)}" alt="Logo" />`;
+            document.getElementById('edit-logo-status').textContent = file.name;
+            return;
+          }
+
+          // 5. Edit APK (Strict 80 MB limit)
+          if (target.id === 'edit-apk-input') {
+            const file = files[0];
+            const errBox = document.getElementById('edit-apk-error');
+            const statusText = document.getElementById('edit-apk-status');
+            const check = validateApkFile(file);
+
+            if (!check.valid) {
+              state.editDraft.apkFile = null;
+              target.value = '';
+              if (errBox) {
+                errBox.textContent = check.message;
+                errBox.classList.add('visible');
+              }
+              showToast(check.message, true);
+              return;
+            }
+
+            if (errBox) {
+              errBox.textContent = '';
+              errBox.classList.remove('visible');
+            }
+            const formatted = formatFileSize(file.size);
+            state.editDraft.apkFile = file;
+            state.editDraft.apkFileName = file.name;
+            state.editDraft.apkSizeBytes = file.size;
+            if (statusText) statusText.textContent = `Selected: ${file.name} (${formatted})`;
+            showToast(`APK selected (${formatted})`);
+            return;
+          }
+
+          // 6. Edit Screenshots
+          if (target.id === 'edit-shots-input') {
+            const selected = Array.from(files);
+            const urls = selected.map((f) => URL.createObjectURL(f));
+            state.editDraft.screenshotFiles = selected;
+            state.editDraft.screenshotPreviewUrls = urls;
+            document.getElementById('edit-shots-status').textContent = `${selected.length} new screenshot(s) selected`;
+            const strip = document.getElementById('edit-shots-preview');
+            strip.innerHTML = urls
+              .map((u, i) => `<div class="shot-preview-thumb"><img src="${escapeHTML(u)}" alt="Screenshot ${i + 1}" /></div>`)
+              .join('');
+          }
+        });
+
+        // Delegated form submissions (Login, Registration, + App Publish)
+        document.body.addEventListener('submit', async (e) => {
+          // Login Form
+          if (e.target.id === 'login-form') {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const lock = getAccountLock();
+            if (lock && lock.email && lock.email !== email) {
+              showToast(`Device locked to ${lock.email}.`, true);
+              return;
+            }
+
+            const users = getUsers();
+            const matched = users.find((u) => u.email === email && u.password === password);
+            if (!matched) {
+              showToast('Invalid Gmail or password.', true);
+              return;
+            }
+
+            setSession({ name: matched.name, email: matched.email });
+            syncHeaderPill();
+            state.accountSubView = 'dashboard';
+            renderAccountView();
+            trackEvent('login', { method: 'email' });
+            showToast(`Welcome back, ${matched.name}!`);
+            return;
+          }
+
+          // Registration Form (Single-Account Lock)
+          if (e.target.id === 'register-form') {
+            e.preventDefault();
+            const lock = getAccountLock();
+            if (lock && lock.email) {
+              showToast(`Account already exists (${lock.email}). Please Login.`, true);
+              state.accountSubView = 'login';
+              renderAccountView();
+              return;
+            }
+
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (!name || !email) {
+              showToast('Please enter your Name and Gmail.', true);
+              return;
+            }
+            if (password !== confirm) {
+              showToast('Password and Confirm Password do not match.', true);
+              return;
+            }
+
+            const users = getUsers();
+            users.push({ name, email, password, createdAt: new Date().toISOString() });
+            writeJSON(STORAGE_KEYS.USERS, users);
+            setAccountLock({ email, lockedAt: new Date().toISOString() });
+            setSession({ name, email });
+
+            syncHeaderPill();
+            state.accountSubView = 'dashboard';
+            renderAccountView();
+            trackEvent('sign_up', { method: 'email' });
+            showToast('Account created and signed in!');
+            return;
+          }
+
+          // Publish App Form (+ App Studio)
+          if (e.target.id === 'publish-app-form') {
+            e.preventDefault();
+            const session = getSession();
+            if (!session) {
+              showToast('Please sign in first.', true);
+              return;
+            }
+
+            const name = document.getElementById('pub-name').value.trim();
+            const category = document.getElementById('pub-cat').value || 'Tools';
+            const version = document.getElementById('pub-ver').value.trim() || '1.0.0';
+            const description = document.getElementById('pub-desc').value.trim();
+
+            if (!state.publishDraft.logoFile) {
+              showToast('Please choose an App Logo file.', true);
+              return;
+            }
+            if (!state.publishDraft.apkFile) {
+              showToast('Please choose an .apk file (Max 80 MB).', true);
+              return;
+            }
+            if (state.publishDraft.apkFile.size > MAX_APK_BYTES) {
+              showToast('Error: APK file size exceeds 80 MB limit!', true);
+              return;
+            }
+            if (!name || !description) {
+              showToast('Please complete App Name and Description.', true);
+              return;
+            }
+
+            const appId = 'app_' + Date.now();
+            const logoBlobKey = 'logo_' + appId;
+            const apkBlobKey = 'apk_' + appId;
+
+            const savedLogo = await saveBlobToIDB(logoBlobKey, state.publishDraft.logoFile);
+            const savedApk = await saveBlobToIDB(apkBlobKey, state.publishDraft.apkFile);
+            if (!savedLogo || !savedApk) {
+              showToast('Error saving files to IndexedDB storage.', true);
+              return;
+            }
+
+            const screenshotBlobKeys = [];
+            for (let i = 0; i < state.publishDraft.screenshotFiles.length; i++) {
+              const sKey = `shot_${appId}_${i}`;
+              const ok = await saveBlobToIDB(sKey, state.publishDraft.screenshotFiles[i]);
+              if (ok) screenshotBlobKeys.push(sKey);
+            }
+
+            const newApp = {
+              id: appId,
+              name,
+              category,
+              version,
+              size: state.publishDraft.apkSize || formatFileSize(state.publishDraft.apkFile.size),
+              description,
+              logoBlobKey,
+              apkBlobKey,
+              apkFileName: state.publishDraft.apkFileName || `${name}.apk`,
+              apkSizeBytes: state.publishDraft.apkSizeBytes || state.publishDraft.apkFile.size,
+              screenshotBlobKeys,
+              developerName: session.name,
+              developerEmail: session.email,
+              downloads: 0,
+              reviews: [],
+              createdAt: new Date().toISOString()
+            };
+
+            const apps = getApps();
+            apps.unshift(newApp);
+            if (!saveApps(apps)) return;
+
+            renderStoreLists();
+            state.accountSubView = 'my-apps';
+            renderAccountView();
+            trackEvent('app_published', { app_id: newApp.id, app_name: newApp.name });
+            showToast('App published to App Market!');
+          }
+        });
+
+        // Edit Modal Close & Save Change Submit
+        document.getElementById('close-edit-modal').addEventListener('click', closeEditModal);
+        document.getElementById('edit-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'edit-modal') closeEditModal();
+        });
+
+        document.getElementById('edit-app-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const apps = getApps();
+          const target = apps.find((a) => a.id === state.editDraft.appId);
+          if (!target) return;
+
+          if (state.editDraft.apkFile && state.editDraft.apkFile.size > MAX_APK_BYTES) {
+            showToast('Error: APK file size exceeds 80 MB limit!', true);
+            return;
+          }
+
+          target.name = document.getElementById('edit-app-name').value.trim() || target.name;
+          target.category = document.getElementById('edit-app-cat').value || target.category;
+          target.version = document.getElementById('edit-app-ver').value.trim() || target.version;
+          target.description = document.getElementById('edit-app-desc').value.trim();
+
+          if (state.editDraft.logoFile) {
+            const logoKey = target.logoBlobKey || ('logo_' + target.id);
+            const ok = await saveBlobToIDB(logoKey, state.editDraft.logoFile);
+            if (ok) target.logoBlobKey = logoKey;
+          }
+
+          if (state.editDraft.apkFile) {
+            const apkKey = target.apkBlobKey || ('apk_' + target.id);
+            const ok = await saveBlobToIDB(apkKey, state.editDraft.apkFile);
+            if (!ok) {
+              showToast('Error updating APK file in storage.', true);
+              return;
+            }
+            target.apkBlobKey = apkKey;
+            target.apkFileName = state.editDraft.apkFileName;
+            target.apkSizeBytes = state.editDraft.apkSizeBytes;
+            target.size = formatFileSize(state.editDraft.apkSizeBytes);
+          }
+
+          if (Array.isArray(state.editDraft.screenshotFiles) && state.editDraft.screenshotFiles.length > 0) {
+            if (Array.isArray(target.screenshotBlobKeys)) {
+              for (const oldKey of target.screenshotBlobKeys) {
+                await deleteBlobFromIDB(oldKey);
+              }
+            }
+            const newKeys = [];
+            for (let i = 0; i < state.editDraft.screenshotFiles.length; i++) {
+              const sKey = `shot_${target.id}_${Date.now()}_${i}`;
+              const ok = await saveBlobToIDB(sKey, state.editDraft.screenshotFiles[i]);
+              if (ok) newKeys.push(sKey);
+            }
+            target.screenshotBlobKeys = newKeys;
+          }
+
+          if (!saveApps(apps)) return;
+
+          closeEditModal();
+          renderStoreLists();
+          renderAccountView();
+          if (state.selectedAppId === target.id) {
+            renderDetailsContent(target);
+          }
+          showToast('Changes saved!');
+        });
+
+        // CAPTCHA Delete Modal Close, Refresh & Submit
+        document.getElementById('close-delete-modal').addEventListener('click', closeDeleteModal);
+        document.getElementById('delete-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'delete-modal') closeDeleteModal();
+        });
+
+        document.getElementById('refresh-captcha-btn').addEventListener('click', () => {
+          const code = generateCaptcha();
+          state.deleteTarget.captchaCode = code;
+          document.getElementById('captcha-code-text').textContent = code;
+          document.getElementById('captcha-verify-input').value = '';
+        });
+
+        document.getElementById('delete-captcha-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const entered = document.getElementById('captcha-verify-input').value.trim().toUpperCase();
+          if (entered !== state.deleteTarget.captchaCode) {
+            showToast('Incorrect CAPTCHA code. Please try again.', true);
+            return;
+          }
+
+          const allApps = getApps();
+          const target = allApps.find((a) => a.id === state.deleteTarget.appId);
+          if (target) {
+            if (target.logoBlobKey) await deleteBlobFromIDB(target.logoBlobKey);
+            if (target.apkBlobKey) await deleteBlobFromIDB(target.apkBlobKey);
+            if (Array.isArray(target.screenshotBlobKeys)) {
+              for (const sKey of target.screenshotBlobKeys) {
+                await deleteBlobFromIDB(sKey);
+              }
+            }
+          }
+
+          const remaining = allApps.filter((a) => a.id !== state.deleteTarget.appId);
+          saveApps(remaining);
+          closeDeleteModal();
+          renderStoreLists();
+          renderAccountView();
+          trackEvent('app_deleted', { app_id: state.deleteTarget.appId });
+          showToast('App permanently deleted.');
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         BOOTSTRAP APPLICATION
+         ----------------------------------------------------------------------- */
+      function init() {
+        syncHeaderPill();
+        renderStoreLists();
+        bindEvents();
+        runSplashScreen();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
